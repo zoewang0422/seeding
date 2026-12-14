@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Seedling 小盆栽</title>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--face:#fdfcf7;--bar:#f8d9ee;--sky:#a5e6ec;--ink:#6f93c4;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--face:#2b3240;--bar:#6d5575;--sky:#2f6670;--ink:#cfe0ff;color-scheme:dark}}
+*{margin:0;box-sizing:border-box}
+html,body{height:100%}
+body{display:grid;place-items:center;font:13px "Zen Maru Gothic",sans-serif;color:var(--ink)}
+main{width:min(94vw,70vh,320px);background:var(--face);border:2px solid var(--ink);border-radius:24px;overflow:hidden}
+header{background:var(--bar);padding:6px 8px;display:flex;justify-content:space-between;letter-spacing:2px}
+svg{display:block;width:calc(100% - 16px);margin:8px;background:var(--sky);border:2px solid var(--ink);border-radius:18px}
+p{text-align:center;min-height:2.6em;padding:0 6px}
+nav{display:flex;gap:6px;padding:8px}
+button{flex:1;font:inherit;color:inherit;background:var(--face);border:2px solid var(--ink);border-radius:99px;padding:6px 0;cursor:pointer}
+button:active{background:var(--bar)}
+.fx{animation:fall .8s ease-in forwards;font-size:22px}
+@keyframes fall{from{transform:translateY(0)}to{transform:translateY(60px);opacity:0}}
+</style>
+</head>
+<body>
+<main>
+  <header><span>SEEDLING</span><span>☆ ○ ☆</span></header>
+  <svg id="s" viewBox="0 0 200 200" role="img" aria-label="盆栽"></svg>
+  <p id="t" aria-live="polite"></p>
+  <nav><button id="w">WATER</button><button id="u">SUN</button><button id="g">GROW!</button></nav>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let st={lv:0,w:0,u:0};
+try{st=JSON.parse(localStorage.getItem("seed"))||st}catch(e){}
+const leaf=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="20" ry="10" fill="#b4efd0" stroke="#6f93c4" stroke-width="1.5" transform="rotate(${r} ${x} ${y})"/>`;
+function draw(msg,icon){
+  const h=[0,30,55,80,95][st.lv],top=160-h;
+  let a="";
+  for(let y=70;y<210;y+=26)a+=`<path d="M0 ${y}q25 -12 50 0t50 0t50 0t50 0" fill="none" stroke="#6f93c4" stroke-width="1" opacity=".45"/>`;
+  a+=`<path d="M0 0H200V48Q160 68 120 48T50 52T0 46Z" fill="#f8d9ee" stroke="#6f93c4" stroke-width="1.5"/>`;
+  [[22,28],[172,22],[30,108],[176,126]].forEach(([x,y])=>a+=`<path transform="translate(${x} ${y})" d="M0-9 3-3 9-2 4 2 6 9 0 5-6 9-4 2-9-2-3-3Z" fill="#fff3b8" stroke="#6f93c4"/>`);
+  [[50,85,4],[160,80,7],[40,145,6],[165,165,4]].forEach(([x,y,r])=>a+=`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".8" stroke="#6f93c4"/>`);
+  a+=`<ellipse cx="100" cy="170" rx="55" ry="14" fill="#fbd9c8" stroke="#6f93c4" stroke-width="1.5"/>`;
+  if(!st.lv)a+=`<ellipse cx="100" cy="163" rx="9" ry="7" fill="#d9b56c"/>`;
+  else a+=`<path d="M100 165V${top}" stroke="#7fcdb0" stroke-width="6" stroke-linecap="round"/>`+leaf(82,top+4,25)+leaf(118,top+4,-25);
+  if(st.lv>1)a+=leaf(82,140,20)+leaf(118,128,-20);
+  if(st.lv==3)a+=`<circle cx="100" cy="${top-6}" r="13" fill="#f4a9bd"/>`;
+  if(st.lv==4){for(let i=0;i<6;i++)a+=`<ellipse cx="100" cy="${top-20}" rx="11" ry="18" fill="#f7b6c8" transform="rotate(${i*60} 100 ${top-4})"/>`;a+=`<circle cx="100" cy="${top-4}" r="11" fill="#ffd45c"/>`}
+  if(icon)a+=`<text class="fx" x="90" y="30">${icon}</text>`;
+  $("s").innerHTML=a;
+  $("t").textContent=msg||(st.lv==4?"開花了！按 GROW! 重新播種":`水 ${st.w}/2　陽光 ${st.u}/2`);
+  $("g").textContent=st.lv==4?"REPLANT":"GROW!";
+  try{localStorage.setItem("seed",JSON.stringify(st))}catch(e){}
+}
+$("w").onclick=()=>{if(st.lv<4)st.w=Math.min(2,st.w+1);draw("","💧")};
+$("u").onclick=()=>{if(st.lv<4)st.u=Math.min(2,st.u+1);draw("","☀️")};
+$("g").onclick=()=>{
+  if(st.lv==4)st={lv:0,w:0,u:0};
+  else if(st.w<2||st.u<2)return draw("還需要多一點水和陽光喔");
+  else st={lv:st.lv+1,w:0,u:0};
+  draw();
+};
+draw();
+</script>
+</body>
+</html>
